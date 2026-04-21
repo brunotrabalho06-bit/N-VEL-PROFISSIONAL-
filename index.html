@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Nível Digital Profissional</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  font-family: 'Segoe UI', system-ui, -apple-system, 'Inter', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  max-width: 500px;
+  width: 100%;
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(10px);
+  border-radius: 48px;
+  padding: 24px 20px 32px;
+  box-shadow: 0 25px 45px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+h1 {
+  text-align: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, #fff, #94a3b8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 8px;
+}
+
+.sub {
+  text-align: center;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  margin-bottom: 28px;
+  font-weight: 500;
+}
+
+/* nível de bolha tradicional (bolha 2D) - estilizado */
+.bubble-2d-container {
+  background: #0f172a;
+  border-radius: 32px;
+  padding: 24px;
+  margin-bottom: 24px;
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+.box-title {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #cbd5e1;
+}
+
+.box {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 320px;
+  margin: 0 auto;
+  background: #020617;
+  border-radius: 28px;
+  position: relative;
+  border: 2px solid rgba(34, 197, 94, 0.4);
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.3);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.bubble {
+  width: 48px;
+  height: 48px;
+  background: radial-gradient(circle at 35% 35%, #4ade80, #15803d);
+  border-radius: 50%;
+  position: absolute;
+  box-shadow: 0 0 18px #22c55e, inset 0 1px 3px rgba(255,255,255,0.7);
+  transition: left 0.05s linear, top 0.05s linear;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.center-line, .center-line-v {
+  position: absolute;
+  background: rgba(255,215,0,0.4);
+  z-index: 1;
+}
+
+.center-line {
+  width: 100%;
+  height: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  box-shadow: 0 0 4px gold;
+}
+
+.center-line-v {
+  width: 2px;
+  height: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 4px gold;
+}
+
+/* círculos concêntricos de precisão */
+.concentric {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.circle-outer {
+  width: 120px;
+  height: 120px;
+  border: 1px solid rgba(255,215,0,0.2);
+}
+
+.circle-mid {
+  width: 80px;
+  height: 80px;
+  border: 1px solid rgba(255,215,0,0.3);
+}
+
+.circle-inner {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255,215,0,0.5);
+}
+
+.angle-badge {
+  position: absolute;
+  bottom: 12px;
+  right: 16px;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(4px);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: bold;
+  color: #bbf7d0;
+  font-family: 'Monaco', monospace;
+  z-index: 4;
+  letter-spacing: 0.5px;
+}
+
+/* painel de estatísticas */
+.stats-panel {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin: 20px 0 18px;
+}
+
+.stat-card {
+  flex: 1;
+  background: rgba(2, 6, 23, 0.7);
+  backdrop-filter: blur(4px);
+  border-radius: 24px;
+  padding: 14px 5px;
+  text-align: center;
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: all 0.2s ease;
+}
+
+.stat-label {
+  font-size: 0.7rem;
+  color: #94a3b8;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #4ade80;
+  font-family: 'Monaco', monospace;
+  line-height: 1.2;
+}
+
+.unit {
+  font-size: 0.7rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.btn-sensor {
+  width: 100%;
+  background: linear-gradient(95deg, #2563eb, #1d4ed8);
+  border: none;
+  padding: 16px 20px;
+  border-radius: 60px;
+  font-weight: 700;
+  font-size: 1rem;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(37,99,235,0.3);
+  margin-bottom: 12px;
+}
+
+.btn-sensor:active {
+  transform: scale(0.97);
+}
+
+.btn-sensor:disabled {
+  opacity: 0.6;
+  transform: none;
+  cursor: not-allowed;
+}
+
+#status {
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 500;
+  padding: 10px;
+  background: rgba(0,0,0,0.4);
+  border-radius: 40px;
+  color: #cbd5e6;
+}
+
+.led {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 6px #22c55e;
+  animation: pulse 1.2s infinite;
+  margin-right: 6px;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.4; transform: scale(0.8);}
+  100% { opacity: 1; transform: scale(1);}
+}
+
+/* indicador de calibração */
+.calibration-badge {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px);
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: #facc15;
+  z-index: 4;
+  font-family: monospace;
+}
+
+/* responsivo */
+@media (max-width: 480px) {
+  .container {
+    padding: 16px;
+  }
+  .stat-value {
+    font-size: 1.3rem;
+  }
+  .bubble {
+    width: 42px;
+    height: 42px;
+  }
+  .circle-outer { width: 100px; height: 100px; }
+  .circle-mid { width: 65px; height: 65px; }
+  .circle-inner { width: 30px; height: 30px; }
+}
+
+/* anel de precisão ao centro */
+.precision-ring {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  border: 2px solid rgba(74, 222, 128, 0.15);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* efeito de vidro */
+.glass-effect {
+  position: relative;
+  overflow: hidden;
+}
+
+.glass-effect::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+  animation: shimmer 3s infinite;
+  pointer-events: none;
+}
+
+@keyframes shimmer {
+  0% { left: -100%; }
+  100% { left: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="container glass-effect">
+  <h1>🔘 Nível Digital</h1>
+  <div class="sub">precisão milimétrica · bolha 3D</div>
+
+  <!-- nível 2D (bolha clássica profissional) -->
+  <div class="bubble-2d-container">
+    <div class="box-title">
+      <span>🎯 NÍVEL CRUZADO 360°</span>
+      <span>centro perfeito</span>
+    </div>
+    <div class="box" id="box2d">
+      <div class="center-line"></div>
+      <div class="center-line-v"></div>
+      <div class="concentric circle-outer"></div>
+      <div class="concentric circle-mid"></div>
+      <div class="concentric circle-inner"></div>
+      <div class="precision-ring"></div>
+      <div class="bubble" id="bubble2d"></div>
+      <div class="calibration-badge" id="calibBadge">⚡ LIVE</div>
+      <div class="angle-badge" id="angle2d">0.0°</div>
+    </div>
+  </div>
+
+  <!-- painel de estatísticas profissionais -->
+  <div class="stats-panel">
+    <div class="stat-card">
+      <div class="stat-label">INCLINAÇÃO X</div>
+      <div class="stat-value"><span id="gammaVal">0.0</span><span class="unit">°</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">INCLINAÇÃO Y</div>
+      <div class="stat-value"><span id="betaVal">0.0</span><span class="unit">°</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">PRECISÃO</div>
+      <div class="stat-value"><span id="accuracy">✓</span></div>
+    </div>
+  </div>
+
+  <button class="btn-sensor" id="activateBtn">
+    <span class="led"></span> ATIVAR SENSORES DE MOVIMENTO
+  </button>
+  <p id="status">🔘 toque no botão para iniciar medição</p>
+</div>
+
+<script>
+  // Elementos
+  const bubble2d = document.getElementById('bubble2d');
+  const gammaSpan = document.getElementById('gammaVal');
+  const betaSpan = document.getElementById('betaVal');
+  const angle2dSpan = document.getElementById('angle2d');
+  const statusP = document.getElementById('status');
+  const activateBtn = document.getElementById('activateBtn');
+  const accuracySpan = document.getElementById('accuracy');
+  const calibBadge = document.getElementById('calibBadge');
+
+  let box2dRect = null;
+  let rawGamma = 0;
+  let rawBeta = 0;
+  
+  const BUBBLE_SIZE = 48;
+  let animationFrameId = null;
+  let isActive = false;
+  
+  // configurações de sensibilidade e suavidade
+  let filteredGamma = 0;
+  let filteredBeta = 0;
+  const SMOOTHING = 0.25; // fator de suavidade (menor = mais suave)
+  const SENSITIVITY = 2.4; // sensibilidade da bolha
+  const MAX_OFFSET_RATIO = 0.65; // máximo offset em relação ao centro (65% do raio)
+
+  function updateRects() {
+    const box2dElm = document.getElementById('box2d');
+    if (box2dElm) {
+      box2dRect = box2dElm.getBoundingClientRect();
+    }
+  }
+
+  window.addEventListener('resize', () => { 
+    updateRects();
+    if (isActive) updateBubblePosition();
+  });
+  
+  // função principal de atualização visual com física suave
+  function updateBubblePosition() {
+    if (!box2dRect || !isActive) {
+      if (!box2dRect) updateRects();
+      return;
+    }
+    
+    const boxWidth = box2dRect.width;
+    const boxHeight = box2dRect.height;
+    
+    if (boxWidth === 0 || boxHeight === 0) return;
+    
+    const minX = BUBBLE_SIZE / 2;
+    const maxX = boxWidth - BUBBLE_SIZE / 2;
+    const minY = BUBBLE_SIZE / 2;
+    const maxY = boxHeight - BUBBLE_SIZE / 2;
+    
+    // centro da caixa
+    const centerX = boxWidth / 2;
+    const centerY = boxHeight / 2;
+    
+    // raio máximo de deslocamento (até 65% da distância até a borda)
+    const maxOffsetX = (maxX - minX) / 2 * MAX_OFFSET_RATIO;
+    const maxOffsetY = (maxY - minY) / 2 * MAX_OFFSET_RATIO;
+    
+    // aplicar sensibilidade e inversão de sinal (física real: inclinou direita, bolha vai esquerda)
+    let targetOffsetX = -filteredGamma * SENSITIVITY;
+    let targetOffsetY = -filteredBeta * SENSITIVITY;
+    
+    // limitar offsets máximos
+    let limitedOffsetX = Math.min(maxOffsetX, Math.max(-maxOffsetX, targetOffsetX));
+    let limitedOffsetY = Math.min(maxOffsetY, Math.max(-maxOffsetY, targetOffsetY));
+    
+    // calcular posição final da bolha
+    let bubbleLeft = centerX + limitedOffsetX - BUBBLE_SIZE/2;
+    let bubbleTop = centerY + limitedOffsetY - BUBBLE_SIZE/2;
+    
+    // garantir que a bolha não ultrapasse as bordas
+    bubbleLeft = Math.min(maxX - BUBBLE_SIZE/2, Math.max(minX - BUBBLE_SIZE/2, bubbleLeft));
+    bubbleTop = Math.min(maxY - BUBBLE_SIZE/2, Math.max(minY - BUBBLE_SIZE/2, bubbleTop));
+    
+    bubble2d.style.left = bubbleLeft + 'px';
+    bubble2d.style.top = bubbleTop + 'px';
+    
+    // calcular ângulo de magnitude (desvio total)
+    const angleMagnitude = Math.sqrt(filteredGamma * filteredGamma + filteredBeta * filteredBeta);
+    angle2dSpan.innerText = angleMagnitude.toFixed(1);
+    
+    // atualizar valores nos cards (mostrar valores reais com 1 casa decimal)
+    gammaSpan.innerText = filteredGamma.toFixed(1);
+    betaSpan.innerText = filteredBeta.toFixed(1);
+    
+    // determinar status de nivelamento com diferentes níveis de precisão
+    const isPerfect = Math.abs(filteredGamma) < 0.8 && Math.abs(filteredBeta) < 0.8;
+    const isGood = Math.abs(filteredGamma) < 1.8 && Math.abs(filteredBeta) < 1.8;
+    const isNear = Math.abs(filteredGamma) < 3.5 && Math.abs(filteredBeta) < 3.5;
+    
+    // atualizar indicador de precisão e mensagem
+    if (isPerfect) {
+      accuracySpan.innerHTML = "✓✓✓";
+      accuracySpan.style.color = "#4ade80";
+      statusP.innerHTML = "🎯 PERFEITO! Superfície perfeitamente nivelada";
+      calibBadge.innerHTML = "✨ NIVELADO ✨";
+      calibBadge.style.color = "#facc15";
+      // efeito visual na bolha (dourada quando nivelado)
+      bubble2d.style.background = "radial-gradient(circle at 35% 35%, #fde047, #ca8a04)";
+      bubble2d.style.boxShadow = "0 0 25px #facc15, inset 0 1px 3px rgba(255,255,255,0.8)";
+    } else if (isGood) {
+      accuracySpan.innerHTML = "✓✓";
+      accuracySpan.style.color = "#a3e635";
+      statusP.innerHTML = "🟢 Muito próximo · ajuste fino necessário";
+      calibBadge.innerHTML = "⚡ PRÓXIMO";
+      calibBadge.style.color = "#a3e635";
+      bubble2d.style.background = "radial-gradient(circle at 35% 35%, #86efac, #16a34a)";
+      bubble2d.style.boxShadow = "0 0 20px #22c55e, inset 0 1px 3px rgba(255,255,255,0.6)";
+    } else if (isNear) {
+      accuracySpan.innerHTML = "✓";
+      accuracySpan.style.color = "#facc15";
+      statusP.innerHTML = "📐 Quase lá · ajuste suavemente a inclinação";
+      calibBadge.innerHTML = "🎯 AJUSTANDO";
+      calibBadge.style.color = "#facc15";
+      bubble2d.style.background = "radial-gradient(circle at 35% 35%, #4ade80, #15803d)";
+      bubble2d.style.boxShadow = "0 0 18px #22c55e, inset 0 1px 3px rgba(255,255,255,0.7)";
+    } else {
+      accuracySpan.innerHTML = "⚠️";
+      accuracySpan.style.color = "#f87171";
+      statusP.innerHTML = "🔴 Desnivelado · incline o dispositivo até centralizar a bolha";
+      calibBadge.innerHTML = "⚠️ OFFSET";
+      calibBadge.style.color = "#f87171";
+      bubble2d.style.background = "radial-gradient(circle at 35% 35%, #f87171, #dc2626)";
+      bubble2d.style.boxShadow = "0 0 15px #ef4444, inset 0 1px 3px rgba(255,255,255,0.5)";
+    }
+    
+    // atualizar anel de precisão com base na magnitude
+    const precisionRing = document.querySelector('.precision-ring');
+    if (precisionRing) {
+      const intensity = Math.min(1, angleMagnitude / 8);
+      const borderIntensity = 0.15 + intensity * 0.3;
+      precisionRing.style.border = `2px solid rgba(74, 222, 128, ${borderIntensity})`;
+    }
+  }
+  
+  // filtro de suavidade exponencial
+  function smoothValue(current, target, factor) {
+    return current * (1 - factor) + target * factor;
+  }
+  
+  // handler do sensor com suavidade
+  function handleOrientation(event) {
+    if (!isActive) return;
+    
+    let newGamma = event.gamma || 0;
+    let newBeta = event.beta || 0;
+    
+    // aplicar filtro suave
+    filteredGamma = smoothValue(filteredGamma, newGamma, SMOOTHING);
+    filteredBeta = smoothValue(filteredBeta, newBeta, SMOOTHING);
+    
+    // atualizar raw para referência
+    rawGamma = newGamma;
+    rawBeta = newBeta;
+    
+    // atualizar visualização
+    updateBubblePosition();
+  }
+  
+  // loop de animação para garantir fluidez mesmo sem eventos
+  function animationLoop() {
+    if (isActive) {
+      updateBubblePosition();
+    }
+    animationFrameId = requestAnimationFrame(animationLoop);
+  }
+  
+  function startSensors() {
+    if (isActive) return;
+    
+    isActive = true;
+    statusP.innerHTML = "🟢 SENSORES ATIVOS · mova o dispositivo suavemente";
+    activateBtn.disabled = true;
+    activateBtn.style.opacity = "0.6";
+    activateBtn.innerHTML = '<span class="led"></span> SENSOR ATIVO';
+    
+    // resetar valores filtrados
+    filteredGamma = 0;
+    filteredBeta = 0;
+    
+    updateRects();
+    
+    // adicionar listener do sensor
+    window.addEventListener('deviceorientation', handleOrientation);
+    
+    // iniciar animação
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    animationFrameId = requestAnimationFrame(animationLoop);
+    
+    // efeito de feedback visual
+    setTimeout(() => {
+      if (isActive) {
+        statusP.innerHTML = "✅ SENSOR CALIBRADO · posicione a superfície";
+      }
+    }, 500);
+  }
+  
+  function requestPermissionAndStart() {
+    // verificar se precisa de permissão (iOS)
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      statusP.innerHTML = "📱 Solicite permissão para sensores de movimento";
+      DeviceOrientationEvent.requestPermission()
+        .then(permissionState => {
+          if (permissionState === 'granted') {
+            startSensors();
+          } else {
+            statusP.innerHTML = "❌ Permissão negada. Recarregue a página e tente novamente.";
+            activateBtn.disabled = false;
+            activateBtn.style.opacity = "1";
+            activateBtn.innerHTML = '<span class="led"></span> ATIVAR SENSORES DE MOVIMENTO';
+          }
+        })
+        .catch(err => {
+          console.error(err);
+          statusP.innerHTML = "⚠️ Erro ao solicitar permissão. Toque novamente.";
+          activateBtn.disabled = false;
+          activateBtn.style.opacity = "1";
+        });
+    } else {
+      // Android e desktop (suporte nativo)
+      startSensors();
+    }
+  }
+  
+  activateBtn.addEventListener('click', () => {
+    requestPermissionAndStart();
+  });
+  
+  // inicializar dimensões
+  setTimeout(() => {
+    updateRects();
+    // animação inicial mesmo sem sensor ativo (bolha parada no centro)
+    updateBubblePosition();
+  }, 100);
+  
+  // atualizar dimensões sempre que necessário
+  const resizeObserver = new ResizeObserver(() => {
+    updateRects();
+    if (isActive) updateBubblePosition();
+  });
+  
+  const boxElement = document.getElementById('box2d');
+  if (boxElement) resizeObserver.observe(boxElement);
+  
+  // cleanup
+  window.addEventListener('beforeunload', () => {
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    if (isActive) {
+      window.removeEventListener('deviceorientation', handleOrientation);
+    }
+  });
+</script>
+</body>
+</html>
